@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Lead{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">⚠️ Confirm Deletion</h4>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">Are you sure you want to delete this lead? This action cannot be undone.</p>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5>👤 {{ lead.name }}</h5>
+                        <p class="mb-1"><strong>📧 Email:</strong> {{ lead.email }}</p>
+                        <p class="mb-1"><strong>🌐 Source:</strong> {{ lead.source }}</p>
+                        <p class="mb-0"><strong>📊 Status:</strong>
+                            <span class="badge bg-{% if lead.status == 'New' %}primary{% elif lead.status == 'Contacted' %}warning{% else %}success{% endif %}">
+                                {{ lead.status }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">🗑️ Yes, Delete Lead</button>
+                    </form>
+                    <a href="{% url 'lead_detail' lead.pk %}" class="btn btn-outline-secondary">❌ Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

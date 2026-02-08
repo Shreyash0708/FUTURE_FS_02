@@ -1,0 +1,3 @@
+- [x] Fix the form action in leads/templates/leads/lead_detail.html to post to the same URL for adding notes
+- [x] Add white text color to lead email and created_at in leads/templates/leads/lead_list.html
+- [x] Test the changes by running the Django server and verifying the view button works and text is white

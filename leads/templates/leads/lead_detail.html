@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Lead Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">👤 {{ lead.name }}</h2>
+                <span class="badge bg-{% if lead.status == 'New' %}primary{% elif lead.status == 'Contacted' %}warning{% else %}success{% endif %} fs-6">
+                    {% if lead.status == 'New' %}🆕{% elif lead.status == 'Contacted' %}📞{% else %}✅{% endif %} {{ lead.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>📧 Email:</strong> {{ lead.email }}</p>
+                        <p><strong>🌐 Source:</strong> {{ lead.source }}</p>
+                        <p><strong>📅 Created:</strong> {{ lead.created_at|date:"M d, Y g:i A" }}</p>
+                        <p><strong>🔄 Updated:</strong> {{ lead.updated_at|date:"M d, Y g:i A" }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'lead_update' lead.pk %}" class="btn btn-primary">✏️ Edit Lead</a>
+                <a href="{% url 'lead_delete' lead.pk %}" class="btn btn-danger">🗑️ Delete Lead</a>
+                <a href="{% url 'lead_list' %}" class="btn btn-outline-secondary">⬅️ Back to List</a>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4 class="mb-0">📝 Notes & Follow-ups</h4>
+            </div>
+            <div class="card-body">
+                {% if lead.notes.all %}
+                    <div class="timeline">
+                        {% for note in lead.notes.all %}
+                        <div class="timeline-item mb-3">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <p class="mb-1">{{ note.content }}</p>
+                                <small class="text-muted">{{ note.created_at|date:"M d, Y g:i A" }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No notes yet. Add your first follow-up below.</p>
+                {% endif %}
+
+                <hr>
+                <h5>Add New Note</h5>
+                <form method="post" action="">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <textarea name="content" class="form-control" rows="3" placeholder="Enter your follow-up note..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">➕ Add Note</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">⚡ Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'lead_update' lead.pk %}" class="btn btn-outline-primary">✏️ Edit Details</a>
+                    <button class="btn btn-outline-warning" onclick="changeStatus('Contacted')">📞 Mark as Contacted</button>
+                    <button class="btn btn-outline-success" onclick="changeStatus('Converted')">✅ Mark as Converted</button>
+                    <a href="{% url 'lead_delete' lead.pk %}" class="btn btn-outline-danger">🗑️ Delete Lead</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">📊 Lead Statistics</h6>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-2">
+                    <span class="badge bg-info">Lead #{{ lead.pk }}</span>
+                </div>
+                <p class="mb-1"><strong>{{ lead.notes.count }}</strong> notes</p>
+                <p class="mb-0"><strong>{{ lead.created_at|timesince }}</strong> ago</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function changeStatus(newStatus) {
+    if (confirm(`Are you sure you want to change the status to "${newStatus}"?`)) {
+        // This would need to be implemented with AJAX or a form submission
+        // For now, redirect to update page
+        window.location.href = "{% url 'lead_update' lead.pk %}";
+    }
+}
+</script>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-left: 15px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #007bff;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 10px 15px;
+    border-radius: 8px;
+    border-left: 3px solid #007bff;
+}
+</style>
+{% endblock %}
